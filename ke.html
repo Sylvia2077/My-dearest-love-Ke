@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NEON_CONSOLE // V.4.1_PRO_WINDOW</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* 引入自定义中文字体 */
+        @font-face {
+            font-family: 'CustomChinese';
+            src: url('https://file.icve.com.cn/file_doc/qdqqd/UzTwWPxi_vip.ttf');
+            font-display: swap;
+        }
+
+        :root {
+            --bg-black: #000000;
+            --case-steel: rgba(10, 15, 20, 0.85); 
+            --neon-blue: #00d4ff; 
+            --screen-bg: #e0e0e0;
+            --glow-blue: 0 0 15px rgba(0, 212, 255, 0.5), 0 0 30px rgba(0, 212, 255, 0.2);
+            --win-gray: #c0c0c0;
+            --win-dark-gray: #808080;
+            --win-blue: #000080;
+            --pixel-font: 'VT323', monospace;
+            --formal-font: 'CustomChinese', serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-black);
+            font-family: var(--formal-font);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: url('https://oss-static.relxtech.com/crm/file/2026-04-07/8a2f0565-dcb9-4e4d-b814-d82acd7d0abd1775502438786.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.1);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .device-wrapper {
+            width: 92vw;
+            max-width: 350px;
+            background-color: var(--case-steel);
+            backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.1);
+            border: 2px solid #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .screw {
+            position: absolute;
+            width: 6px; height: 6px;
+            background: #222;
+            border-radius: 50%;
+        }
+        .s-tl { top: 14px; left: 14px; }
+        .s-tr { top: 14px; right: 14px; }
+        .s-bl { bottom: 14px; left: 14px; }
+        .s-br { bottom: 14px; right: 14px; }
+
+        .screen-area {
+            height: 220px;
+            background-color: #05080a;
+            border-radius: 14px;
+            border: 2px solid var(--neon-blue);
+            box-shadow: var(--glow-blue);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .music-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #888;
+        }
+        .music-toggle.playing {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            animation: note-float 1.5s infinite ease-in-out;
+        }
+        @keyframes note-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .lcd {
+            flex: 1;
+            background-color: var(--screen-bg);
+            border-radius: 8px;
+            padding: 10px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            max-width: 90%;
+            padding: 6px 12px;
+            border-radius: 6px; 
+            font-size: 0.95rem;
+            line-height: 1.2;
+            word-break: break-all;
+            font-family: var(--formal-font);
+        }
+
+        .msg.bot {
+            align-self: flex-start;
+            background-color: #1a1a1a;
+            color: #d1d1d1;
+            border: 1px solid #333;
+        }
+
+        .msg.me {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--neon-blue), #00aaff);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 212, 255, 0.3);
+            font-size: 1.1rem;
+        }
+
+        .hint-link {
+            color: var(--neon-blue);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .keypad-area {
+            border: 2px solid var(--neon-blue);
+            box-shadow: var(--glow-blue);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: rgba(0, 5, 10, 0.9);
+        }
+
+        .input-display {
+            height: 30px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #003344;
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            text-shadow: 0 0 8px var(--neon-blue);
+            font-family: var(--pixel-font);
+            letter-spacing: 1px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .key {
+            flex: 1;
+            height: 34px;
+            background: #1a1a1a;
+            color: #888;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #000;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.05s;
+            font-family: var(--pixel-font);
+            letter-spacing: 0.5px;
+        }
+
+        .key:active {
+            background: var(--neon-blue);
+            color: #fff;
+            transform: translateY(1px);
+            border-bottom: 0px;
+        }
+
+        .key.special {
+            background: #0d1a20;
+            color: var(--neon-blue);
+            height: 48px;
+            font-weight: bold;
+            flex: 1.5; 
+        }
+
+        .key.space {
+            flex: 3; 
+            height: 48px;
+            background: #1a1a1a;
+        }
+
+        .pixel-window {
+            position: fixed;
+            background: var(--win-gray);
+            border: 2px solid;
+            border-color: #ffffff #5a5a5a #5a5a5a #ffffff;
+            box-shadow: 2px 2px 0px 0px #000000;
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            padding: 3px;
+        }
+
+        .pixel-title {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: white;
+            padding: 3px 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: normal;
+            font-family: var(--pixel-font);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pixel-close {
+            width: 14px;
+            height: 14px;
+            background: var(--win-gray);
+            border: 1px solid;
+            border-color: #fff #5a5a5a #5a5a5a #fff;
+            color: black;
+            font-size: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .pixel-content {
+            background: white;
+            border: 2px solid;
+            border-color: #808080 #dfdfdf #dfdfdf #808080;
+            padding: 12px;
+            color: #000;
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+            font-family: var(--formal-font);
+        }
+
+        .pixel-btn {
+            background: var(--win-gray);
+            border: 2px solid;
+            border-color: #fff #5a5a5a #5a5a5a #fff;
+            padding: 2px 14px;
+            margin: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: var(--pixel-font);
+            min-width: 60px;
+            outline: none;
+        }
+        .pixel-btn:active {
+            border-color: #5a5a5a #fff #fff #5a5a5a;
+            padding: 3px 13px 1px 15px;
+        }
+
+        .virus-window {
+            width: 180px;
+            position: fixed;
+            pointer-events: auto;
+        }
+
+        .film-roll {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 15px 5px;
+            scroll-behavior: smooth;
+        }
+        
+        .film-item {
+            flex: 0 0 200px;
+            height: 280px;
+            background: #000;
+            border: 4px solid #1a1a1a;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .film-item img {
+            width: 100%;
+            height: calc(100% - 32px);
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 新增：极细标注样式 */
+        .signature-tag {
+            text-align: center;
+            font-family: var(--pixel-font);
+            font-size: 8px;
+            color: var(--neon-blue);
+            opacity: 0.15;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            pointer-events: none;
+            user-select: none;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <div class="device-wrapper" onclick="event.stopPropagation()">
+        <div class="screw s-tl"></div>
+        <div class="screw s-tr"></div>
+        <div class="screw s-bl"></div>
+        <div class="screw s-br"></div>
+
+        <div class="screen-area">
+            <div id="musicIcon" class="music-toggle" onclick="toggleMusic()">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+            </div>
+
+            <div class="lcd">
+                <div style="font-size: 0.75rem; color: #888; border-bottom: 1px solid #ccc; margin-bottom: 6px; padding-bottom: 2px; font-family: var(--pixel-font); letter-spacing: 1px;">CONNECTED // PDA_OS_v4.1</div>
+                <div class="chat-history" id="chat">
+                    <div class="msg bot" style="font-size: 1.15rem; font-family: var(--pixel-font);">I love u, babe. 💙</div>
+                    <div class="msg bot" style="font-size: 0.8rem; opacity: 0.8;">试试输入<span class="hint-link" onclick="openHint()">暗号</span>吧...</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="height: 10px; display: flex; justify-content: center; gap: 8px; margin: 4px 0 10px 0;">
+            <div style="width: 5px; height: 5px; background: var(--neon-blue); border-radius: 50%; box-shadow: 0 0 8px var(--neon-blue);"></div>
+            <div style="width: 5px; height: 5px; background: var(--neon-blue); border-radius: 50%; box-shadow: 0 0 8px var(--neon-blue); opacity: 0.3;"></div>
+            <div style="width: 5px; height: 5px; background: var(--neon-blue); border-radius: 50%; box-shadow: 0 0 8px var(--neon-blue); opacity: 0.2;"></div>
+        </div>
+
+        <!-- 标注：放置在屏幕下方、键盘上方 -->
+        <div class="signature-tag">Anemoia - 2026/04/11</div>
+
+        <div class="keypad-area">
+            <div class="input-display" id="display">> _</div>
+            <div id="keyboard" class="keyboard-container"></div>
+        </div>
+    </div>
+
+    <div id="hintWindow" class="pixel-window" style="top:50%; left:50%; transform: translate(-50%, -50%); width: 280px;">
+        <div class="pixel-title">
+            <div><span>SYSTEM_INFO</span></div>
+            <div class="pixel-close" onclick="closeHint()">✕</div>
+        </div>
+        <div class="pixel-content" style="text-align: left;">
+            <div style="font-size: 16px; margin-bottom: 8px; font-family: var(--pixel-font);">[ DISCOVERED_CODES ]</div>
+            <div style="padding-left: 10px; border-left: 2px solid #ccc; display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-family: var(--pixel-font); font-size: 18px; color: #000080;">> KE</div>
+                <div style="font-family: var(--pixel-font); font-size: 18px; color: #000080;">> LOVE</div>
+                <div style="font-family: var(--pixel-font); font-size: 18px; color: #d00000;">> LOVE KE ⚠️</div>
+            </div>
+        </div>
+        <button class="pixel-btn" onclick="closeHint()">OK</button>
+    </div>
+
+    <div id="textWindow" class="pixel-window" style="top:50%; left:50%; transform: translate(-50%, -50%); width: 280px;">
+        <div class="pixel-title">
+            <div><span>MESSAGE_RECEIVED</span></div>
+            <div class="pixel-close" onclick="closeTextWindow()">✕</div>
+        </div>
+        <div class="pixel-content" id="textPopContent"></div>
+        <button class="pixel-btn" onclick="closeTextWindow()">OK</button>
+    </div>
+
+    <div id="filmWindow" class="pixel-window" style="top:50%; left:50%; transform: translate(-50%, -50%); width: 320px;">
+        <div class="pixel-title">
+            <div><span>GALLERY_KE</span></div>
+            <div class="pixel-close" onclick="closeFilmWindow()">✕</div>
+        </div>
+        <div class="pixel-content" style="padding: 5px;">
+            <div class="film-roll" id="filmRoll"></div>
+            <div style="font-size: 14px; color: #888; margin-top: 8px; font-family: var(--pixel-font);">[ ◄ SCROLL TO VIEW ► ]</div>
+        </div>
+        <button class="pixel-btn" onclick="closeFilmWindow()">FINISH</button>
+    </div>
+
+    <audio id="bgm" loop preload="auto">
+        <source src="https://file.icve.com.cn/file_doc/qdqqd/X3r8IoYF_vip.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const chat = document.getElementById('chat');
+        const display = document.getElementById('display');
+        const bgm = document.getElementById('bgm');
+        const hintWindow = document.getElementById('hintWindow');
+        const textWindow = document.getElementById('textWindow');
+        const filmWindow = document.getElementById('filmWindow');
+        const filmRoll = document.getElementById('filmRoll');
+        const textPopContent = document.getElementById('textPopContent');
+        const musicIcon = document.getElementById('musicIcon');
+
+        let currentInput = "";
+        let audioCtx = null;
+        let musicStarted = false;
+        let virusActive = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (!musicStarted) {
+                bgm.play().then(() => {
+                    musicStarted = true;
+                    musicIcon.classList.add('playing');
+                }).catch(() => {});
+            }
+        }
+
+        function playSfx(type = 'click') {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(10, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'alert') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.2);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+
+                const bufferSize = audioCtx.sampleRate * 0.1;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.05, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(400, now);
+                noise.connect(noiseGain);
+                noiseGain.connect(filter);
+                filter.connect(audioCtx.destination);
+                noise.start(now);
+                noise.stop(now + 0.1);
+            }
+        }
+
+        function toggleMusic() {
+            event.stopPropagation();
+            playSfx('click');
+            if (bgm.paused) { bgm.play(); musicIcon.classList.add('playing'); }
+            else { bgm.pause(); musicIcon.classList.remove('playing'); }
+        }
+
+        const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+        const kbContainer = document.getElementById('keyboard');
+        
+        rows.forEach((chars) => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'row';
+            chars.split('').forEach(c => {
+                const k = document.createElement('div');
+                k.className = 'key';
+                k.textContent = c;
+                const handle = (e) => { e.preventDefault(); handleKey(c); };
+                k.onmousedown = handle;
+                k.ontouchstart = handle;
+                rowDiv.appendChild(k);
+            });
+            kbContainer.appendChild(rowDiv);
+        });
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'row';
+        bottomRow.style.marginTop = "4px";
+
+        const delKey = document.createElement('div');
+        delKey.className = 'key special';
+        delKey.textContent = 'DEL';
+        delKey.onmousedown = (e) => { e.preventDefault(); handleKey('DEL'); };
+
+        const spaceKey = document.createElement('div');
+        spaceKey.className = 'key space';
+        spaceKey.textContent = 'SPACE';
+        spaceKey.onmousedown = (e) => { e.preventDefault(); handleKey(' '); };
+
+        const entKey = document.createElement('div');
+        entKey.className = 'key special';
+        entKey.textContent = 'ENT';
+        entKey.style.color = "white";
+        entKey.onmousedown = (e) => { e.preventDefault(); handleKey('ENT'); };
+
+        bottomRow.appendChild(delKey);
+        bottomRow.appendChild(spaceKey);
+        bottomRow.appendChild(entKey);
+        kbContainer.appendChild(bottomRow);
+
+        function handleKey(c) {
+            initAudio();
+            playSfx('click');
+            if (c === 'DEL') { currentInput = currentInput.slice(0, -1); }
+            else if (c === 'ENT') {
+                if (currentInput.trim()) {
+                    addMessage(currentInput, 'me');
+                    const code = currentInput.trim().toUpperCase();
+                    if (code === "KE") {
+                        setTimeout(() => showFilmRoll(), 600);
+                    } else if (code === "LOVE") {
+                        setTimeout(() => showTextPop("我们应当在春天彻底占据这里之前见一面。"), 600);
+                    } else if (code === "LOVE KE") {
+                        bgm.src = "https://file.icve.com.cn/file_doc/qdqqd/GkGqbVF9_vip.mp3";
+                        bgm.play();
+                        musicIcon.classList.add('playing');
+                        setTimeout(() => triggerVirus(), 600);
+                    } else {
+                        setTimeout(() => addMessage("INVALID CODE", "bot"), 400);
+                    }
+                    currentInput = "";
+                }
+            } else { if (currentInput.length < 18) currentInput += c; }
+            display.textContent = "> " + currentInput + "_";
+        }
+
+        function addMessage(text, type) {
+            const m = document.createElement('div');
+            m.className = `msg ${type}`;
+            if (text.includes("hint-link")) { m.innerHTML = text; }
+            else { 
+                m.textContent = text; 
+                if (!/[\u4e00-\u9fa5]/.test(text)) {
+                    m.style.fontFamily = 'var(--pixel-font)';
+                    m.style.fontSize = '1.1rem';
+                }
+            }
+            chat.appendChild(m);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        const VIRUS_TEXTS = ["我爱你", "一直在身边", "不准离开", "你是我的", "爱我吗", "占据你", "想要你", "I love u","可以一直陪我吗","My dearest love","我会一直看着你","最喜欢我吗","Eyes on me.","My only one.","No escape."];
+
+        function triggerVirus() {
+            if (virusActive) return;
+            virusActive = true;
+            let count = 0;
+            const maxPopups = 25; 
+            let currentZ = 1000;
+
+            const interval = setInterval(() => {
+                createVirusPopup(currentZ++);
+                count++;
+                if (count >= maxPopups) {
+                    clearInterval(interval);
+                    setTimeout(() => createOverloadPopup(currentZ++), 800);
+                }
+            }, 250);
+        }
+
+        function createVirusPopup(z) {
+            const win = document.createElement('div');
+            win.className = 'pixel-window virus-window';
+            win.style.display = 'flex';
+            win.style.zIndex = z;
+            win.style.left = Math.random() * (window.innerWidth - 180) + 'px';
+            win.style.top = Math.random() * (window.innerHeight - 130) + 'px';
+
+            const text = VIRUS_TEXTS[Math.floor(Math.random() * VIRUS_TEXTS.length)];
+            win.innerHTML = `
+                <div class="pixel-title">
+                    <div>ALERT!</div>
+                    <div class="pixel-close" onclick="this.closest('.pixel-window').remove(); playSfx('alert');">✕</div>
+                </div>
+                <div class="pixel-content" style="font-size: 15px;">${text}</div>
+                <button class="pixel-btn" onclick="this.closest('.pixel-window').remove(); playSfx('alert');">OK</button>
+            `;
+            document.body.appendChild(win);
+            playSfx('alert');
+        }
+
+        function createOverloadPopup(z) {
+            const win = document.createElement('div');
+            win.className = 'pixel-window';
+            win.style.display = 'flex';
+            win.style.zIndex = z;
+            win.style.width = '260px';
+            win.style.left = '50%'; win.style.top = '50%';
+            win.style.transform = 'translate(-50%, -50%)';
+
+            win.innerHTML = `
+                <div class="pixel-title"><div>SYSTEM_OVERLOAD</div></div>
+                <div class="pixel-content">
+                    <div style="font-weight: bold; color: #ff0000; margin-bottom: 5px;">WARNING!</div>
+                    检测到系统入侵，清理所有对话窗口？
+                </div>
+                <button class="pixel-btn" onclick="clearAllVirus(this)">CLOSE ALL</button>
+            `;
+            document.body.appendChild(win);
+            playSfx('alert');
+        }
+
+        function clearAllVirus(btn) {
+            playSfx('alert');
+            document.querySelectorAll('.virus-window').forEach(v => v.remove());
+            const currentWin = btn.closest('.pixel-window');
+            const finalZ = parseInt(currentWin.style.zIndex) + 1;
+            currentWin.remove();
+            
+            const lastWin = document.createElement('div');
+            lastWin.className = 'pixel-window';
+            lastWin.style.display = 'flex';
+            lastWin.style.zIndex = finalZ;
+            lastWin.style.width = '240px';
+            lastWin.style.left = '50%'; lastWin.style.top = '50%';
+            lastWin.style.transform = 'translate(-50%, -50%)';
+
+            lastWin.innerHTML = `
+                <div class="pixel-title"><div>FINAL_NOTICE</div></div>
+                <div class="pixel-content" style="font-size: 18px; font-weight: bold;">
+                    <span style="color: #d00000;">想要忘记我吗？不可以。</span>
+                </div>
+                <button class="pixel-btn" onclick="showForeverPopup(this)">OK</button>
+            `;
+            document.body.appendChild(lastWin);
+            playSfx('alert');
+        }
+
+        function showForeverPopup(btn) {
+            playSfx('alert');
+            const prevWin = btn.closest('.pixel-window');
+            const nextZ = parseInt(prevWin.style.zIndex) + 1;
+            prevWin.remove();
+
+            const foreverWin = document.createElement('div');
+            foreverWin.className = 'pixel-window';
+            foreverWin.style.display = 'flex';
+            foreverWin.style.zIndex = nextZ;
+            foreverWin.style.width = '240px';
+            foreverWin.style.left = '50%'; foreverWin.style.top = '50%';
+            foreverWin.style.transform = 'translate(-50%, -50%)';
+
+            foreverWin.innerHTML = `
+                <div class="pixel-title"><div>ETERNAL_LINK</div></div>
+                <div class="pixel-content"style="color: #b00000; font-weight: bold;">我们会永远在一起的...</div>
+                <div style="display: flex; justify-content: center; gap: 10px;">
+                    <button class="pixel-btn" onclick="finishEverything(this)">OK</button>
+                    <button class="pixel-btn" onclick="finishEverything(this)">YES</button>
+                </div>
+            `;
+            document.body.appendChild(foreverWin);
+            playSfx('alert');
+        }
+
+        function finishEverything(btn) {
+            btn.closest('.pixel-window').remove();
+            virusActive = false;
+            addMessage("YOU CAN NEVER LEAVE.", "bot");
+            playSfx('alert');
+        }
+
+        const FILM_IMAGES = [
+            "https://oss-chat-bucket.oss-cn-beijing.aliyuncs.com/picture/console/chatres/7fd101e440d84afa8608480893e72180exSQTGXH_vip.jpg",
+            "https://file.ljcdn.com/psd-sinan-file/prod/appeal_evidence/031E898DB8A84E1DBBE833ED345888D6/qdqqd.jpg",
+            "https://file.icve.com.cn/file_doc/qdqqd/nVzchLMy_vip.jpg",
+            "https://inews.gtimg.com/om_ls/OI7Jzo-84xaZgHSBHpADySfDYjxjKAGdoO5CMYG2EljzYAA/0#.jpg",
+            "https://chatimg.pp373.com/Upload/2026-04-07/e285513aefe74376b4b97597b385ff7b.jpg"
+        ];
+
+        function showFilmRoll() {
+            playSfx('click');
+            filmRoll.innerHTML = '';
+            FILM_IMAGES.forEach(url => {
+                const item = document.createElement('div');
+                item.className = 'film-item';
+                const fImg = document.createElement('img');
+                fImg.src = url;
+                item.appendChild(fImg);
+                filmRoll.appendChild(item);
+            });
+            filmWindow.style.display = 'flex';
+        }
+
+        function showTextPop(text) { playSfx('click'); textPopContent.textContent = text; textWindow.style.display = 'flex'; }
+        function openHint() { playSfx('click'); hintWindow.style.display = 'flex'; }
+        function closeHint() { playSfx('click'); hintWindow.style.display = 'none'; }
+        function closeTextWindow() { playSfx('click'); textWindow.style.display = 'none'; }
+        function closeFilmWindow() { playSfx('click'); filmWindow.style.display = 'none'; }
+    </script>
+</body>
+</html>
